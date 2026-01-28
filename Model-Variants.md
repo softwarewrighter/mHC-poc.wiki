@@ -40,16 +40,16 @@ The simplest variant with standard residual connections.
 
 ```mermaid
 flowchart TD
-    subgraph "TinyLM (Baseline)"
+    subgraph TinyLM_Baseline["TinyLM Baseline"]
         Embed[Embedding]
         Pos[Positional Encoding]
         Embed --> Add1((+))
         Pos --> Add1
 
         subgraph Blocks["N Transformer Blocks"]
-            Block1[Block 1: x = x + F(x)]
-            Block2[Block 2: x = x + F(x)]
-            BlockN[Block N: x = x + F(x)]
+            Block1["Block 1: x + F"]
+            Block2["Block 2: x + F"]
+            BlockN["Block N: x + F"]
             Block1 --> Block2
             Block2 --> BlockN
         end
