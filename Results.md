@@ -183,22 +183,61 @@ mHC maintains zero NaN events at all depths.
 
 ### Gradient Norm Behavior
 
+The gradient norm comparison plot ([grad_norm_comparison.png](../blob/main/docs/images/grad_norm_comparison.png)) shows gradient health across all variants and depths.
+
 ```mermaid
 flowchart LR
-    subgraph "Healthy"
-        H1["Bounded"]
-        H2["Smooth decay"]
+    subgraph "Healthy Gradients"
+        H1["Bounded magnitude"]
+        H2["Smooth decay over training"]
+        H3["Low variance"]
     end
 
-    subgraph "Unhealthy"
-        U1["Spikes"]
-        U2["Exponential growth"]
+    subgraph "Unhealthy Gradients"
+        U1["Spikes and oscillations"]
+        U2["High variance"]
+        U3["Erratic behavior"]
     end
 
     Baseline --> H1
     mHC --> H1
-    HC48 --> U2
+    HC48["HC at 48L"] --> U1
 ```
+
+| Depth | Baseline | HC | mHC |
+|-------|----------|-----|------|
+| 12L | Stable, decaying | Stable | Stable |
+| 24L | Stable, decaying | Higher variance | Stable |
+| 48L | Stable, decaying | **Erratic, spiky** | **Stable** |
+
+### Why Gradient Norm Matters
+
+```mermaid
+flowchart TD
+    GN["Gradient Norm"]
+
+    subgraph Healthy
+        H1["Consistent updates"]
+        H2["Reliable learning"]
+        H3["Convergence"]
+    end
+
+    subgraph Unhealthy
+        U1["Inconsistent updates"]
+        U2["Training instability"]
+        U3["Failure to converge"]
+    end
+
+    GN -->|"Stable"| Healthy
+    GN -->|"Erratic"| Unhealthy
+```
+
+The gradient norm is a direct measure of backpropagation health:
+- **Stable gradients** = parameters update consistently = model learns
+- **Erratic gradients** = updates are unpredictable = training fails
+- **Vanishing gradients** = no updates = no learning
+
+**mHC achieves the best of both worlds**: multi-stream expressiveness (unlike baseline) with stable gradient flow (unlike HC).
 
 ## Visual Summary
 
