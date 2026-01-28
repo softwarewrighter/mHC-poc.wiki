@@ -14,6 +14,7 @@ This repository demonstrates a technique for stabilizing deep Transformer traini
 | [[Architecture]] | System architecture with diagrams |
 | [[Algorithm]] | The mHC algorithm and Sinkhorn-Knopp projection |
 | [[Model-Variants]] | Comparison of Baseline, HC, and mHC |
+| [[Dataset]] | Synthetic incrementing token dataset |
 | [[Training-Pipeline]] | Training loop and metrics |
 | [[Results]] | Depth stress test results |
 
