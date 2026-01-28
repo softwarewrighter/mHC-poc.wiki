@@ -102,12 +102,12 @@ output = F(x) + x
 
 ```mermaid
 flowchart LR
-    subgraph "Before ResNet"
-        X1[x] --> F1["F(x)"] --> Y1[output]
+    subgraph Before_ResNet["Before ResNet"]
+        X1[x] --> F1[F] --> Y1[output]
     end
 
-    subgraph "ResNet"
-        X2[x] --> F2["F(x)"]
+    subgraph ResNet["ResNet"]
+        X2[x] --> F2[F]
         F2 --> Add((+))
         X2 --> Add
         Add --> Y2[output]
@@ -150,21 +150,21 @@ Observation: single-stream residuals limit expressiveness. Solution: **S paralle
 
 ```mermaid
 flowchart TD
-    subgraph "Standard Residual"
-        X1["x (single stream)"]
-        F1["F(x)"]
+    subgraph Standard_Residual["Standard Residual"]
+        X1["x single stream"]
+        F1["F transform"]
         Add1((+))
-        Y1["x + F(x)"]
+        Y1["x + F"]
 
         X1 --> F1 --> Add1
         X1 --> Add1
         Add1 --> Y1
     end
 
-    subgraph "Hyper-Connections"
-        X2["x (S streams)"]
+    subgraph Hyper_Connections["Hyper-Connections"]
+        X2["x S streams"]
         HPre["H_pre mix"]
-        F2["F(merged)"]
+        F2["F merged"]
         HPost["H_post mix"]
         HRes["H_res mix"]
         Add2((+))

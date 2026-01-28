@@ -22,9 +22,9 @@ flowchart TD
         R3 --> R4[output]
     end
 
-    subgraph mHC4["mHC-4 (4-way Mixing)"]
-        M1["x, h_{i-1}, h_{i-2}"]
-        M2["Conv Block F(x)"]
+    subgraph mHC4["mHC-4 4-way Mixing"]
+        M1["x, h_prev1, h_prev2"]
+        M2["Conv Block F"]
         M3["Sinkhorn Mixing"]
         M4[output]
 
@@ -69,10 +69,10 @@ The fork's mHC-4 block includes:
 ```mermaid
 flowchart TD
     subgraph Inputs
-        Fx["F(x) - transformed"]
+        Fx["F - transformed"]
         X["x - current input"]
-        H1["h_{i-1} - previous output"]
-        H2["h_{i-2} - 2 steps back"]
+        H1["h_prev1 - previous"]
+        H2["h_prev2 - 2 steps back"]
     end
 
     subgraph Mixing

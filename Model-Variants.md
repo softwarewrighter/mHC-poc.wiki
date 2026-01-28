@@ -5,19 +5,20 @@ This page compares the three model variants implemented in this repository.
 ## Overview
 
 ```mermaid
-flowchart TB
-    subgraph Baseline["Baseline (Single Stream)"]
-        B1["x + F(x)"]
+flowchart LR
+    subgraph Baseline["Baseline"]
+        B1["x + F"]
+        B2["Single stream"]
     end
 
-    subgraph HC["HC (Multi-Stream Unconstrained)"]
-        H1["H_res * x + H_post^T * F(H_pre * x)"]
-        H2["H_res: softplus (can amplify)"]
+    subgraph HC["HC"]
+        H1["H_res * x + F_mixed"]
+        H2["Unconstrained"]
     end
 
-    subgraph mHC["mHC (Multi-Stream Constrained)"]
-        M1["H_res * x + H_post^T * F(H_pre * x)"]
-        M2["H_res: doubly stochastic (bounded)"]
+    subgraph mHC["mHC"]
+        M1["Sinkhorn H_res * x + F_mixed"]
+        M2["Doubly stochastic"]
     end
 ```
 
@@ -32,62 +33,13 @@ flowchart TB
 | Expressiveness | Low | High | High |
 | Parameters | Base | +3 SxS per layer | +3 SxS per layer |
 
-## Baseline Model
+## Shared Multi-Stream Architecture (HC and mHC)
 
-The simplest variant with standard residual connections.
-
-### Architecture
+Both HC and mHC share the same multi-stream flow. The **only difference** is how H_res is constrained.
 
 ```mermaid
 flowchart TD
-    subgraph TinyLM_Baseline["TinyLM Baseline"]
-        Embed[Embedding]
-        Pos[Positional Encoding]
-        Embed --> Add1((+))
-        Pos --> Add1
-
-        subgraph Blocks["N Transformer Blocks"]
-            Block1["Block 1: x + F"]
-            Block2["Block 2: x + F"]
-            BlockN["Block N: x + F"]
-            Block1 --> Block2
-            Block2 --> BlockN
-        end
-
-        Add1 --> Blocks
-        Blocks --> LN[LayerNorm]
-        LN --> Head[Linear Head]
-    end
-```
-
-### Code Reference
-
-From [model_baseline.py](../blob/main/mlx/src/model_baseline.py):
-
-```python
-def __call__(self, tokens):
-    x = self.embed(tokens) + self.pos[:T]
-    for blk in self.blocks:
-        x = blk(x)  # Simple residual inside block
-    x = self.ln_f(x)
-    return self.head(x)
-```
-
-### Characteristics
-
-- **Stable**: Cannot amplify signals
-- **Limited**: Single-stream residual limits expressiveness
-- **At 48 layers**: Converges slowly, loss around 3.79
-
-## HC Model (Hyper-Connections)
-
-Multi-stream residuals with unconstrained mixing.
-
-### Architecture
-
-```mermaid
-flowchart TD
-    subgraph "TinyLM_HC"
+    subgraph MultiStream["HC / mHC Architecture"]
         Embed[Embedding + Pos]
         Tile["Tile to S=4 streams"]
         Embed --> Tile
@@ -98,7 +50,7 @@ flowchart TD
             Block["Transformer Block"]
             Broadcast["Broadcast to S streams"]
             HPost["H_post^T: softmax_row"]
-            HRes["H_res: softplus (UNCONSTRAINED)"]
+            HRes["H_res: THE KEY DIFFERENCE"]
 
             X[x] --> HPre --> Merge --> Block --> Broadcast --> HPost
             X --> HRes
@@ -114,87 +66,56 @@ flowchart TD
     end
 ```
 
-### Code Reference
+### The Key Difference: H_res Constraint
 
-From [model_hc.py](../blob/main/mlx/src/model_hc.py):
+| Variant | H_res Mode | Effect |
+|---------|-----------|--------|
+| **HC** | `softplus` (unconstrained) | Can have eigenvalues > 1, amplifies signals |
+| **mHC** | `doubly_stochastic` (Sinkhorn) | Eigenvalues bounded by 1, no amplification |
 
-```python
-# Unconstrained residual mixer
-self.H_res = [StreamMix(streams, mode="softplus") for _ in range(n_layers)]
-```
+## Baseline Model
 
-### Characteristics
-
-- **Expressive**: Multiple streams can specialize
-- **Unstable**: H_res can have eigenvalues > 1
-- **At 48 layers**: Loss stuck at 5.54, gain proxy 10^27
-
-## mHC Model (Manifold-Constrained)
-
-Multi-stream residuals with doubly stochastic constraint.
-
-### Architecture
+The simplest variant - standard single-stream residual connections.
 
 ```mermaid
 flowchart TD
-    subgraph "TinyLM_mHC"
+    subgraph TinyLM_Baseline["TinyLM Baseline"]
         Embed[Embedding + Pos]
-        Tile["Tile to S=4 streams"]
-        Embed --> Tile
 
-        subgraph Layer["Per Layer"]
-            HPre["H_pre: softmax_row"]
-            Merge["Mean merge streams"]
-            Block["Transformer Block"]
-            Broadcast["Broadcast to S streams"]
-            HPost["H_post^T: softmax_row"]
-            HRes["H_res: DOUBLY STOCHASTIC"]
-            Sinkhorn["Sinkhorn-Knopp K=20"]
-
-            X[x] --> HPre --> Merge --> Block --> Broadcast --> HPost
-            X --> HRes
-            HRes --> Sinkhorn
-            HPost --> Plus((+))
-            Sinkhorn --> Plus
-            Plus --> XNext[x_next]
+        subgraph Blocks["N Transformer Blocks"]
+            Block1["Block: x = x + F"]
+            Block2["Block: x = x + F"]
+            BlockN["Block: x = x + F"]
+            Block1 --> Block2
+            Block2 --> BlockN
         end
 
-        Tile --> Layer
-        Layer --> MeanFinal["Mean across streams"]
-        MeanFinal --> LN[LayerNorm]
+        Embed --> Blocks
+        Blocks --> LN[LayerNorm]
         LN --> Head[Linear Head]
     end
 ```
 
-### Code Reference
+**Code:** [model_baseline.py](../blob/main/mlx/src/model_baseline.py)
 
-From [model_mhc.py](../blob/main/mlx/src/model_mhc.py):
-
-```python
-# Doubly stochastic residual mixer
-self.H_res = [StreamMix(streams, mode="doubly_stochastic",
-              sinkhorn_iters=sinkhorn_iters) for _ in range(n_layers)]
-```
-
-### Characteristics
-
-- **Expressive**: Same multi-stream benefits as HC
-- **Stable**: Doubly stochastic guarantees bounded eigenvalues
-- **At 48 layers**: Loss converges to 0.0002, gain proxy 10^-0.6
+**Characteristics:**
+- Stable (cannot amplify)
+- Limited expressiveness (single stream)
+- At 48 layers: loss ~3.79 (slow convergence)
 
 ## Visual Comparison: Residual Path
 
 ```mermaid
 flowchart TB
     subgraph Baseline
-        XB[x] --> FB["F(x)"]
+        XB[x] --> FB[F]
         FB --> AddB((+))
         XB --> AddB
-        AddB --> YB["x + F(x)"]
+        AddB --> YB["x + F"]
     end
 
     subgraph HC
-        XH[x] --> FH["H_post^T * F(H_pre * x)"]
+        XH[x] --> FH["F_mixed"]
         FH --> AddH((+))
         XH --> HresH["H_res * x"]
         HresH --> AddH
@@ -202,9 +123,9 @@ flowchart TB
     end
 
     subgraph mHC
-        XM[x] --> FM["H_post^T * F(H_pre * x)"]
+        XM[x] --> FM["F_mixed"]
         FM --> AddM((+))
-        XM --> HresM["Sinkhorn(H_res) * x"]
+        XM --> HresM["Sinkhorn * x"]
         HresM --> AddM
         AddM --> YM["Always bounded"]
     end
@@ -216,21 +137,21 @@ flowchart TB
 flowchart LR
     Logits["Learned Logits"]
 
-    subgraph "softplus (HC H_res)"
-        SP1["exp(logits)"]
-        SP2["Positive but unbounded"]
+    subgraph softplus["softplus - HC"]
+        SP1["exp of logits"]
+        SP2["Positive unbounded"]
         SP1 --> SP2
     end
 
-    subgraph "softmax_row (H_pre, H_post)"
+    subgraph softmax["softmax_row - H_pre/H_post"]
         SR1["softmax per row"]
         SR2["Rows sum to 1"]
         SR1 --> SR2
     end
 
-    subgraph "doubly_stochastic (mHC H_res)"
+    subgraph doubly["doubly_stochastic - mHC"]
         DS1["exp then Sinkhorn"]
-        DS2["Rows AND cols sum to 1"]
+        DS2["Rows AND cols = 1"]
         DS1 --> DS2
     end
 
@@ -238,6 +159,33 @@ flowchart LR
     Logits --> SR1
     Logits --> DS1
 ```
+
+## Code References
+
+**Baseline:** [model_baseline.py](../blob/main/mlx/src/model_baseline.py)
+```python
+for blk in self.blocks:
+    x = blk(x)  # Residual inside block: x + F
+```
+
+**HC:** [model_hc.py](../blob/main/mlx/src/model_hc.py)
+```python
+self.H_res = [StreamMix(streams, mode="softplus") for _ in range(n_layers)]
+```
+
+**mHC:** [model_mhc.py](../blob/main/mlx/src/model_mhc.py)
+```python
+self.H_res = [StreamMix(streams, mode="doubly_stochastic",
+              sinkhorn_iters=sinkhorn_iters) for _ in range(n_layers)]
+```
+
+## Results at 48 Layers
+
+| Variant | Final Loss | Gain Proxy | Status |
+|---------|-----------|------------|--------|
+| Baseline | 3.79 | 0.0 | Slow but stable |
+| HC | 5.54 | 10^27 | Failed |
+| mHC | 0.0002 | 10^-0.6 | Converged perfectly |
 
 ## When to Use Each
 
@@ -251,4 +199,4 @@ flowchart LR
 
 - [[Architecture]] - System architecture
 - [[Algorithm]] - The mHC algorithm details
-- [[Results]] - Performance comparison
+- [[Results]] - Full performance comparison
