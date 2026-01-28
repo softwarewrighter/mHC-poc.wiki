@@ -16,8 +16,17 @@ This repository demonstrates a technique for stabilizing deep Transformer traini
 | [[Model-Variants]] | Comparison of Baseline, HC, and mHC |
 | [[Dataset]] | Synthetic incrementing token dataset |
 | [[Training-Pipeline]] | Training loop and metrics |
-| [[Results]] | Depth stress test results |
+| [[Results]] | Depth stress test results (Apple Silicon) |
 | [[Related-Work]] | Fork comparisons and papers |
+
+### CUDA / Cross-Platform
+
+| Page | Description |
+|------|-------------|
+| [[CUDA-Implementation]] | PyTorch/CUDA implementation details |
+| [[CUDA-Results]] | Training results on NVIDIA RTX 5060 Ti |
+| [[Cross-Platform-Comparison]] | Apple Silicon vs CUDA comparison |
+| [[Flash-Attention-Analysis]] | SDPA, Flash Attention, and GPU compatibility |
 
 ### Documentation (in repo)
 
@@ -62,11 +71,17 @@ At 48 layers:
 
 ```
 mHC-poc/
-├── mlx/src/           # MLX implementation
+├── mlx/src/           # MLX implementation (Apple Silicon)
 │   ├── mhc.py         # Core mHC algorithm
 │   ├── model_baseline.py
 │   ├── model_hc.py
 │   └── model_mhc.py
+├── cuda/src/          # PyTorch implementation (NVIDIA CUDA)
+│   ├── mhc.py         # Core mHC algorithm
+│   ├── model_*_sdpa.py # SDPA (Flash Attention) variants
+│   ├── train.py       # Standard attention training
+│   └── train_sdpa.py  # SDPA training
+├── cuda/docs/         # CUDA-specific documentation
 ├── scripts/           # Training scripts
 └── docs/              # Documentation
 ```

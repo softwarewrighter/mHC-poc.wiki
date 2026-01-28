@@ -1,6 +1,11 @@
-# Results
+# Results (Apple Silicon / MLX)
 
-This page summarizes the depth stress test results comparing Baseline, HC, and mHC.
+This page summarizes the depth stress test results comparing Baseline, HC, and mHC **on Apple Silicon using MLX**.
+
+> **Platform**: Apple Silicon M-series, MLX 0.30.3, Python 3.10
+>
+> For NVIDIA CUDA results, see [[CUDA-Results]].
+> For cross-platform comparison, see [[Cross-Platform-Comparison]].
 
 ## Experiment Setup
 
@@ -288,3 +293,5 @@ The depth stress test demonstrates:
 - [[Algorithm]] - How mHC achieves stability
 - [[Model-Variants]] - Implementation differences
 - [[Training-Pipeline]] - How experiments run
+- [[CUDA-Results]] - Results on NVIDIA CUDA
+- [[Cross-Platform-Comparison]] - Apple vs CUDA comparison
