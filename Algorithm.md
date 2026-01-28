@@ -56,7 +56,7 @@ Example (4x4):
 
 ## The Sinkhorn-Knopp Algorithm
 
-The algorithm projects any positive matrix to doubly-stochastic through alternating row and column normalization:
+The [Sinkhorn-Knopp algorithm](https://msp.org/pjm/1967/21-2/p14.xhtml) (1967) projects any positive matrix to doubly-stochastic through alternating row and column normalization:
 
 ```mermaid
 flowchart TD
@@ -215,8 +215,14 @@ def gain_proxy_from_Hres(Hres_list):
 - **HC at 48 layers**: gain ~27 (10^27 amplification)
 - **mHC at 48 layers**: gain ~-0.6 (bounded)
 
+## References
+
+1. Sinkhorn, R., & Knopp, P. (1967). [Concerning nonnegative matrices and doubly stochastic matrices](https://msp.org/pjm/1967/21-2/p14.xhtml). Pacific Journal of Mathematics, 21(2), 343-348.
+2. Manifold-Constrained Hyper-Connections. [arXiv:2512.24880](https://arxiv.org/abs/2512.24880)
+
 ## Related Pages
 
+- [[History]] - Evolution from ResNet to mHC
 - [[Architecture]] - System architecture
 - [[Model-Variants]] - How variants differ
 - [[Results]] - Experimental results

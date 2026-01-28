@@ -92,7 +92,7 @@ nn.GELU()
 
 ## ResNet / Skip Connections (2016)
 
-**Paper:** He et al., "Deep Residual Learning for Image Recognition"
+**Paper:** He et al., ["Deep Residual Learning for Image Recognition"](https://arxiv.org/abs/1512.03385) (CVPR 2016)
 
 The breakthrough: instead of learning `H(x)`, learn the **residual** `F(x) = H(x) - x`:
 
@@ -144,7 +144,7 @@ flowchart TD
 
 ## Hyper-Connections (2025)
 
-**Paper:** Zhu et al., "Hyper-Connections"
+**Paper:** Zhu et al., ["Hyper-Connections"](https://arxiv.org/abs/2409.19606)
 
 Observation: single-stream residuals limit expressiveness. Solution: **S parallel streams** with learned mixing.
 
@@ -235,7 +235,7 @@ Converts any positive matrix to doubly stochastic:
 3. Result: doubly stochastic matrix
 ```
 
-This 1967 algorithm (Sinkhorn & Knopp) finds new life in deep learning.
+This 1967 algorithm ([Sinkhorn & Knopp](https://msp.org/pjm/1967/21-2/p14.xhtml)) finds new life in deep learning.
 
 ### Results at 48 Layers
 
@@ -285,7 +285,7 @@ flowchart TD
 
 ## References
 
-1. He, K., et al. (2016). Deep Residual Learning for Image Recognition. CVPR.
-2. Sinkhorn, R., & Knopp, P. (1967). Concerning nonnegative matrices and doubly stochastic matrices. Pacific Journal of Mathematics.
-3. Zhu, Y., et al. (2025). Hyper-Connections.
+1. He, K., et al. (2016). [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385). CVPR.
+2. Sinkhorn, R., & Knopp, P. (1967). [Concerning nonnegative matrices and doubly stochastic matrices](https://msp.org/pjm/1967/21-2/p14.xhtml). Pacific Journal of Mathematics, 21(2), 343-348.
+3. Zhu, Y., et al. (2025). [Hyper-Connections](https://arxiv.org/abs/2409.19606). arXiv.
 4. Manifold-Constrained Hyper-Connections (2026). [arXiv:2512.24880](https://arxiv.org/abs/2512.24880)
