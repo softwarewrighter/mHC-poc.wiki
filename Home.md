@@ -10,6 +10,7 @@ This repository demonstrates a technique for stabilizing deep Transformer traini
 
 | Page | Description |
 |------|-------------|
+| [[History]] | Evolution from Sigmoid to ReLU to ResNet to mHC |
 | [[Architecture]] | System architecture with diagrams |
 | [[Algorithm]] | The mHC algorithm and Sinkhorn-Knopp projection |
 | [[Model-Variants]] | Comparison of Baseline, HC, and mHC |
