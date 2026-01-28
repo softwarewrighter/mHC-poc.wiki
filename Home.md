@@ -17,6 +17,7 @@ This repository demonstrates a technique for stabilizing deep Transformer traini
 | [[Dataset]] | Synthetic incrementing token dataset |
 | [[Training-Pipeline]] | Training loop and metrics |
 | [[Results]] | Depth stress test results |
+| [[Related-Work]] | Fork comparisons and papers |
 
 ### Documentation (in repo)
 
